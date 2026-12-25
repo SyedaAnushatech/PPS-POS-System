@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block body %}<h1>Staff accounts</h1>
+{% for u in users+[none] %}<form method="post" class="card row"><input type="hidden" name="csrf" value="{{csrf}}"><input type="hidden" name="id" value="{{u.id if u}}">
+<input name="username" value="{{u.username if u}}" placeholder="New username" {{'readonly' if u}} required><input name="password" type="password" placeholder="{{'Reset password' if u else 'Password'}}">
+<select name="role">{% for r in ['cashier','admin'] %}<option {{'selected' if u and u.role==r}}>{{r}}</option>{% endfor %}</select>
+<select name="active"><option value="1">Active</option><option value="0" {{'selected' if u and not u.active}}>Disabled</option></select><button>{{'Save' if u else 'Add account'}}</button></form>{% endfor %}{% endblock %}

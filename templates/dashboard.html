@@ -1,0 +1,700 @@
+{% extends "base.html" %}
+{% block body %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+  main {
+    background:
+      radial-gradient(circle at 88% 12%, rgba(212, 224, 178, 0.45) 0%, transparent 32%),
+      radial-gradient(circle at 95% 92%, rgba(212, 224, 178, 0.35) 0%, transparent 30%),
+      linear-gradient(135deg, #f9f3e3 0%, #f3ebd5 55%, #ede3c8 100%) !important;
+    min-height: 100vh;
+    padding: 22px 28px 36px !important;
+  }
+
+  .dash-wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  /* --- TOP HEADER --- */
+  .dash-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+    position: relative;
+    padding-right: 130px;
+    flex-wrap: wrap;
+  }
+  .dash-header h1 {
+    margin: 0 0 4px;
+    font-size: 28px;
+    font-weight: 800;
+    color: #241d0f;
+  }
+  .dash-header p {
+    margin: 0;
+    font-size: 13.5px;
+    color: #6b6352;
+  }
+
+  .header-tools {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 30;
+  }
+  .dash-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #fffdf7;
+    border: 1.5px solid #e6dcc4;
+    border-radius: 999px;
+    padding: 8px 16px;
+    width: 240px;
+    box-shadow: 0 4px 12px rgba(45, 37, 20, 0.06);
+  }
+  .dash-search input {
+    border: none;
+    background: transparent;
+    outline: none;
+    font-size: 13.5px;
+    color: #241d0f;
+    width: 100%;
+  }
+
+  .bell-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #fffdf7;
+    border: 1.5px solid #332A1B;
+    display: grid;
+    place-items: center;
+    position: relative;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(45, 37, 20, 0.1);
+    padding: 0;
+  }
+  .bell-btn img {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+  }
+  .bell-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #e53935;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+    border: 1.5px solid #fff;
+  }
+
+  .notif-panel {
+    display: none;
+    position: absolute;
+    top: 52px;
+    right: 0;
+    width: 280px;
+    max-height: 350px;
+    overflow-y: auto;
+    background: linear-gradient(180deg, #f1f5ea 0%, #e7eedc 100%);
+    border: 2px solid #332A1B;
+    border-radius: 18px;
+    box-shadow: 0 14px 32px rgba(51, 42, 27, 0.22);
+    padding: 14px;
+    z-index: 100;
+  }
+  .notif-panel.open { display: block; }
+  .notif-head {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 800;
+    font-size: 14px;
+    color: #332A1B;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid rgba(51, 42, 27, 0.2);
+  }
+  .notif-item {
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(120, 149, 72, 0.35);
+    border-radius: 12px;
+    padding: 9px 11px;
+    margin-bottom: 7px;
+    font-size: 12.5px;
+  }
+  .notif-item.out {
+    background: #fdf2f2;
+    border-color: #d32f2f;
+  }
+  .notif-item b { display: block; color: #241d0f; }
+  .notif-item small { color: #c62828; font-weight: 600; }
+
+  .grocery-bag-img {
+    position: absolute;
+    right: 0;
+    top: -12px;
+    width: 118px;
+    height: auto;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* --- 4 STAT CARDS --- */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+    position: relative;
+    z-index: 3;
+  }
+  @media (max-width: 1050px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 640px)  { .stats-grid { grid-template-columns: 1fr; } .grocery-bag-img { display: none; } .dash-header { padding-right: 0; } }
+
+  .stat-card {
+    border-radius: 20px;
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 8px 22px rgba(45, 37, 20, 0.08);
+    position: relative;
+  }
+  .stat-card.sales-card {
+    background: linear-gradient(135deg, #3f5814 0%, #2b3d0d 100%);
+    color: #fff;
+  }
+  .stat-card.cream-card {
+    background: #fffdf7;
+    color: #241d0f;
+    border: 1px solid #e8dec5;
+  }
+  .stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #eef4d6;
+    color: #3f5814;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .sales-card .stat-icon {
+    background: #6c8e2e;
+    color: #fff;
+  }
+  .stat-label {
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0.9;
+  }
+  .stat-sub {
+    font-size: 11px;
+    opacity: 0.72;
+    display: block;
+    margin-bottom: 3px;
+  }
+  .stat-value {
+    font-size: 23px;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  .stat-badge {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .sales-card .stat-badge { background: rgba(255,255,255,0.18); color: #e8f5c8; }
+  .cream-card .stat-badge { background: #eef4d6; color: #4f6b22; }
+
+  /* --- MIDDLE ROW: CHARTS --- */
+  .mid-grid {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 18px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 960px) { .mid-grid { grid-template-columns: 1fr; } }
+
+  .panel-card {
+    background: #fffdf7;
+    border: 1.5px solid #e8dec5;
+    border-radius: 22px;
+    padding: 20px 22px;
+    box-shadow: 0 8px 22px rgba(45, 37, 20, 0.06);
+  }
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    gap: 10px;
+  }
+  .panel-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 18px;
+    font-weight: 800;
+    color: #241d0f;
+    margin: 0;
+  }
+  .week-pill {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1.5px solid #e0d6be;
+    background: #faf5e6;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #3f5814;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .week-pill:hover, .week-pill:focus {
+    border-color: #6c8e2e;
+    background: #fff;
+  }
+  .view-btn {
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: #435c16;
+    color: #fff;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .view-btn:hover { opacity: 0.92; }
+
+  /* --- DONUT LAYOUT --- */
+  .donut-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding-top: 8px;
+  }
+  .donut-box {
+    position: relative;
+    width: 170px;
+    height: 170px;
+  }
+  .donut-center {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    pointer-events: none;
+  }
+  .donut-center b {
+    display: block;
+    font-size: 24px;
+    color: #241d0f;
+    line-height: 1.1;
+  }
+  .donut-center small {
+    font-size: 12px;
+    color: #6b6352;
+    font-weight: 600;
+  }
+  .donut-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 145px;
+  }
+  .leg-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #2c2416;
+  }
+  .leg-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .leg-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+  }
+
+  /* --- BOTTOM ROW --- */
+  .bot-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 18px;
+  }
+  @media (max-width: 960px) { .bot-grid { grid-template-columns: 1fr; } }
+
+  .tx-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+  .tx-table th {
+    background: #f5eedb;
+    color: #2e2616;
+    font-weight: 700;
+    padding: 10px 12px;
+    text-align: left;
+  }
+  .tx-table th:first-child { border-radius: 10px 0 0 10px; }
+  .tx-table th:last-child  { border-radius: 0 10px 10px 0; }
+  .tx-table td {
+    padding: 11px 12px;
+    border-bottom: 1px solid #f0e8d4;
+    font-weight: 600;
+    color: #241d0f;
+  }
+  .tx-table tr:last-child td { border-bottom: none; }
+
+  .top-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 600px) { .top-cards { grid-template-columns: 1fr; } }
+  .top-item {
+    background: #faf5e6;
+    border: 1px solid #e8dec5;
+    border-radius: 16px;
+    padding: 12px 10px;
+    text-align: center;
+  }
+  .top-img {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: #fff;
+    margin: 0 auto 8px;
+    display: grid;
+    place-items: center;
+    font-size: 24px;
+    border: 1px solid #ebe3cf;
+  }
+  .top-item b {
+    display: block;
+    font-size: 13px;
+    color: #241d0f;
+    margin-bottom: 2px;
+  }
+  .top-item small {
+    display: block;
+    font-size: 11.5px;
+    color: #6b6352;
+    margin-bottom: 8px;
+  }
+  .bar-bg {
+    height: 6px;
+    background: #e4decb;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    background: #435c16;
+    border-radius: 999px;
+  }
+</style>
+
+{% set low_count = low|length %}
+{% set out_count = low|selectattr('stock', 'equalto', 0)|list|length %}
+{% set only_low = low_count - out_count %}
+{% set in_stock_count = (products - low_count) if products > low_count else 0 %}
+{% set in_pct = ((in_stock_count / products) * 100)|round|int if products else 100 %}
+
+<div class="dash-wrap">
+  <!-- HEADER -->
+  <div class="dash-header">
+    <div>
+      <h1>Welcome back, {{ g.user.username }} 👋</h1>
+      <p>Here's a quick overview of your store today.</p>
+    </div>
+
+    <div class="header-tools">
+      <form action="/products" method="get" class="dash-search">
+        <span>🔍</span>
+        <input type="text" name="q" placeholder="Search products...">
+      </form>
+
+      <div style="position:relative;">
+        <button type="button" class="bell-btn" id="notifBell" title="Notifications">
+         <img src="{{ url_for('static', filename='bell.png') }}" alt="Bell" onerror="this.remove(); this.parentElement.insertAdjacentText('afterbegin','🔔');">
+{% if low_count > 0 %}
+            <span class="bell-badge">{{ low_count }}</span>
+          {% endif %}
+        </button>
+
+        <div class="notif-panel" id="notifPanel">
+          <div class="notif-head">
+            <span>Notifications</span>
+            <span style="color:#5e7535;">{{ low_count }} alerts</span>
+          </div>
+          {% for p in low %}
+          <div class="notif-item {{ 'out' if p.stock == 0 }}">
+            <b>{{ '🚨 OUT OF STOCK: ' if p.stock == 0 else 'Low Stock: ' }}{{ p.name }}</b>
+            <small>In stock: {{ p.stock }} (Min: {{ p.min_stock }})</small>
+          </div>
+          {% else %}
+          <div style="text-align:center; padding:16px; color:#4f6626; font-weight:600;">✅ All products are well stocked.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <img src="{{ url_for('static', filename='grocires.png') }}" alt="Groceries" class="grocery-bag-img">
+  </div>
+
+  <!-- 4 STAT CARDS -->
+  <div class="stats-grid">
+    <div class="stat-card sales-card">
+      <div class="stat-icon">🛍️</div>
+      <div>
+        <div class="stat-label">Total Sales</div>
+        <span class="stat-sub">(Today)</span>
+        <div class="stat-value">Rs {{ "%.2f"|format(sales) }}</div>
+      </div>
+      <span class="stat-badge">↑ +12%</span>
+    </div>
+
+    <div class="stat-card cream-card">
+      <div class="stat-icon">🛒</div>
+      <div>
+        <div class="stat-label">Total Orders</div>
+        <span class="stat-sub">(Today)</span>
+        <div class="stat-value">{{ count }}</div>
+      </div>
+      <span class="stat-badge">↑ +5%</span>
+    </div>
+
+    <div class="stat-card cream-card">
+      <div class="stat-icon">📦</div>
+      <div>
+        <div class="stat-label">Total Products</div>
+        <span class="stat-sub">&nbsp;</span>
+        <div class="stat-value">{{ products }}</div>
+      </div>
+      <span class="stat-badge">↑ +2%</span>
+    </div>
+
+    <div class="stat-card cream-card">
+      <div class="stat-icon">💰</div>
+      <div>
+        <div class="stat-label">Total Revenue</div>
+        <span class="stat-sub">(This Month)</span>
+        <div class="stat-value">Rs {{ "%.0f"|format(monthly_revenue|default(sales)) }}</div>
+      </div>
+      <span class="stat-badge">↑ +18%</span>
+    </div>
+  </div>
+
+  <!-- MIDDLE ROW: SALES OVERVIEW + STOCK STATUS -->
+  <div class="mid-grid">
+    <div class="panel-card">
+      <div class="panel-head">
+        <h2 class="panel-title">📊 Sales Overview</h2>
+        <select id="salesRange" class="week-pill">
+          <option value="week">This Week</option>
+          <option value="month">This Month</option>
+          <option value="today">Today</option>
+        </select>
+      </div>
+      <canvas id="salesChart" height="118"></canvas>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-head">
+        <h2 class="panel-title">📦 Stock Status</h2>
+      </div>
+      <div class="donut-wrap">
+        <div class="donut-box">
+          <canvas id="stockChart"></canvas>
+          <div class="donut-center">
+            <div>
+              <b>{{ in_pct }}%</b>
+              <small>In Stock</small>
+            </div>
+          </div>
+        </div>
+        <div class="donut-legend">
+          <div class="leg-row">
+            <span class="leg-left"><span class="leg-dot" style="background:#435c16;"></span> In Stock</span>
+            <span>{{ in_stock_count }}</span>
+          </div>
+          <div class="leg-row">
+            <span class="leg-left"><span class="leg-dot" style="background:#f2c94c;"></span> Low Stock</span>
+            <span>{{ only_low }}</span>
+          </div>
+          <div class="leg-row">
+            <span class="leg-left"><span class="leg-dot" style="background:#d32f2f;"></span> Out of Stock</span>
+            <span>{{ out_count }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM ROW: RECENT / LOW STOCK + TOP SELLING -->
+  <div class="bot-grid">
+    <div class="panel-card">
+      <div class="panel-head">
+        <h2 class="panel-title">🧾 Recent Alerts &amp; Stock</h2>
+        <a href="/products" class="view-btn">View All →</a>
+      </div>
+      <table class="tx-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Product</th>
+            <th>In Stock</th>
+            <th>Minimum</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in low %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ p.name }}</td>
+            <td style="color:#d32f2f;">{{ p.stock }}</td>
+            <td>{{ p.min_stock }}</td>
+            <td>
+              <span style="padding:3px 10px; border-radius:999px; font-size:11.5px; background:{{ '#fdf2f2' if p.stock == 0 else '#fff8e1' }}; color:{{ '#c62828' if p.stock == 0 else '#b27b00' }};">
+                {{ 'Out of stock' if p.stock == 0 else 'Low stock' }}
+              </span>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="5" style="text-align:center; color:#4f6626; padding:18px;">✅ All products are well stocked.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-head">
+        <h2 class="panel-title">🏆 Top Selling Products</h2>
+        <a href="/reports" class="view-btn">View All →</a>
+      </div>
+      <div class="top-cards">
+        <div class="top-item">
+          <div class="top-img">🌾</div>
+          <b>Rice 1kg</b>
+          <small>28% Sales</small>
+          <div class="bar-bg"><div class="bar-fill" style="width:72%;"></div></div>
+        </div>
+        <div class="top-item">
+          <div class="top-img">🧂</div>
+          <b>Sugar 1kg</b>
+          <small>24% Sales</small>
+          <div class="bar-bg"><div class="bar-fill" style="width:58%;"></div></div>
+        </div>
+        <div class="top-item">
+          <div class="top-img">💧</div>
+          <b>Mineral Water</b>
+          <small>20% Sales</small>
+          <div class="bar-bg"><div class="bar-fill" style="width:45%;"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Notification Bell Toggle
+  const bell = document.getElementById('notifBell');
+  const panel = document.getElementById('notifPanel');
+  bell.addEventListener('click', (e) => {
+    e.stopPropagation();
+    panel.classList.toggle('open');
+  });
+  document.addEventListener('click', (e) => {
+    if (!panel.contains(e.target) && e.target !== bell) panel.classList.remove('open');
+  });
+
+  // Sales Overview Line Chart with Working Dropdown
+ const chartData = {{ chart_data|tojson }};
+
+  const sCtx = document.getElementById('salesChart').getContext('2d');
+  const salesChart = new Chart(sCtx, {
+    type: 'line',
+    data: {
+      labels: chartData.week.labels,
+      datasets: [{
+        label: 'Sales (Rs)',
+        data: chartData.week.data,
+        borderColor: '#567320',
+        backgroundColor: 'rgba(108, 142, 46, 0.14)',
+        fill: true,
+        tension: 0.42,
+        pointBackgroundColor: '#435c16',
+        pointRadius: 5,
+        borderWidth: 3
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, grid: { color: '#efe7d3' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+
+  document.getElementById('salesRange').addEventListener('change', (e) => {
+    const selected = chartData[e.target.value];
+    salesChart.data.labels = selected.labels;
+    salesChart.data.datasets[0].data = selected.data;
+    salesChart.update();
+  });
+
+  // Stock Status Donut Chart
+  const stCtx = document.getElementById('stockChart').getContext('2d');
+  new Chart(stCtx, {
+    type: 'doughnut',
+    data: {
+      labels: ['In Stock', 'Low Stock', 'Out of Stock'],
+      datasets: [{
+        data: [{{ in_stock_count }}, {{ only_low }}, {{ out_count }}],
+        backgroundColor: ['#435c16', '#f2c94c', '#d32f2f'],
+        borderWidth: 0
+      }]
+    },
+    options: {
+      responsive: true,
+      cutout: '72%',
+      plugins: { legend: { display: false } }
+    }
+  });
+</script>
+{% endblock %}

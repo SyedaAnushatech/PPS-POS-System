@@ -1,0 +1,622 @@
+{% extends "base.html" %}
+{% block body %}
+<style>
+  /* --- WARM CREAM BACKGROUND WITH SOFT OLIVE & MUSTARD WAVES --- */
+  main {
+    background:
+      radial-gradient(circle at 8% 12%, rgba(212, 224, 178, 0.45) 0%, transparent 28%),
+      radial-gradient(circle at 88% 85%, rgba(232, 185, 26, 0.18) 0%, transparent 34%),
+      linear-gradient(135deg, #fbf6e8 0%, #f5eed9 55%, #efe6cd 100%) !important;
+    min-height: 100vh;
+    padding: 20px 24px !important;
+  }
+
+  /* --- MAIN 2-COLUMN POS LAYOUT --- */
+  .pos {
+    display: grid;
+    grid-template-columns: 1fr 390px;
+    gap: 24px;
+    max-width: 1280px;
+    margin: 0 auto;
+    align-items: start;
+  }
+  @media (max-width: 980px) {
+    .pos { grid-template-columns: 1fr; }
+  }
+
+  /* --- LEFT SIDE: SEARCH BAR --- */
+  .search-wrap {
+    position: relative;
+    margin-bottom: 16px;
+  }
+  .search-icon {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 18px;
+    color: #332A1B;
+    pointer-events: none;
+  }
+  #q {
+    width: 100%;
+    padding: 13px 56px 13px 46px;
+    border-radius: 30px;
+    border: 2px solid #E8B91A;
+    background: #fffdf7;
+    color: #2c2416;
+    font-size: 14.5px;
+    font-weight: 500;
+    box-shadow: 0 6px 18px rgba(45, 37, 20, 0.06);
+    outline: none;
+    box-sizing: border-box;
+    transition: box-shadow 0.2s, border-color 0.2s;
+  }
+  #q:focus {
+    border-color: #789548;
+    box-shadow: 0 8px 22px rgba(120, 149, 72, 0.18);
+  }
+  .search-arrow {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 38px;
+    height: 36px;
+    border-radius: 20px;
+    background: #f2c94c;
+    color: #241d0f;
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    pointer-events: none;
+  }
+
+  /* --- CATEGORY TABS --- */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .tabs button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 18px;
+    border-radius: 24px;
+    border: 1.5px solid #e6dcc4;
+    background: #fffdf7;
+    color: #2c2416;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(45, 37, 20, 0.05);
+    transition: all 0.18s ease;
+  }
+  .tabs button:hover {
+    transform: translateY(-1px);
+    border-color: #789548;
+  }
+  .tabs button.on {
+    background: linear-gradient(135deg, #4b5e26 0%, #37461b 100%);
+    color: #ffffff;
+    border-color: #37461b;
+    box-shadow: 0 6px 14px rgba(55, 70, 27, 0.28);
+  }
+
+  /* --- PRODUCT GRID --- */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+    gap: 16px;
+  }
+  .pcard {
+    position: relative;
+    background: #fffdf7;
+    border: 1.5px solid #ebe3cf;
+    border-radius: 20px;
+    padding: 14px 12px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(45, 37, 20, 0.06);
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s, border-color 0.2s;
+  }
+  .pcard:hover:not(.disabled) {
+    transform: translateY(-4px);
+    border-color: #789548;
+    box-shadow: 0 12px 26px rgba(55, 70, 27, 0.14);
+  }
+  .pcard.disabled {
+    opacity: 0.88;
+    cursor: default;
+  }
+  .add-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #4b5e26;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+  }
+  .pcard.disabled .add-badge {
+    background: #969288;
+  }
+
+  .pic {
+    width: 100%;
+    height: 92px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #f7f3e4 0%, #ebf1d9 100%);
+    display: grid;
+    place-items: center;
+    font-size: 42px;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 2px;
+  }
+ .pic img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: linear-gradient(180deg, #f7f3e4 0%, #ebf1d9 100%) !important;
+    mix-blend-mode: normal !important;
+    z-index: 5;
+  }
+  .pname {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #241d0f;
+    line-height: 1.25;
+  }
+  .pprice {
+    background: linear-gradient(135deg, #4b5e26 0%, #37461b 100%);
+    color: #fff;
+    padding: 4px 16px;
+    border-radius: 20px;
+    font-size: 13.5px;
+    font-weight: 800;
+    margin: 2px 0;
+  }
+  .pstock {
+    font-size: 12px;
+    font-weight: 700;
+    color: #5c5340;
+  }
+  .pstock.out {
+    color: #d32f2f;
+  }
+
+  /* --- QUICK REFILL FORM ON OUT-OF-STOCK CARD (ADMIN ONLY) --- */
+  .refill-form {
+    margin-top: 6px;
+    display: flex;
+    gap: 5px;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+  }
+  .refill-form input[type="number"] {
+    width: 54px;
+    padding: 4px 6px;
+    border-radius: 10px;
+    border: 1.5px solid #d7ccb2;
+    background: #fff;
+    color: #241d0f;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    outline: none;
+  }
+  .refill-form button {
+    padding: 5px 10px;
+    border-radius: 10px;
+    border: none;
+    background: #f2c94c;
+    color: #241d0f;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(242, 201, 76, 0.35);
+    transition: transform 0.12s, background 0.15s;
+  }
+  .refill-form button:hover {
+    background: #e5b935;
+    transform: translateY(-1px);
+  }
+
+  /* --- RIGHT SIDE: CURRENT BILL CARD --- */
+  .tape {
+    background: #fffdf7;
+    border: 1.5px solid #e6dcc4;
+    border-radius: 26px;
+    overflow: hidden;
+    box-shadow: 0 14px 36px rgba(45, 37, 20, 0.12);
+    position: sticky;
+    top: 20px;
+  }
+  .tape-header {
+    background: linear-gradient(135deg, #4b5e26 0%, #37461b 100%);
+    color: #fff;
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+  }
+  .tape-header-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #f2c94c;
+    color: #241d0f;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .tape-header h2 {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 800;
+    color: #fff;
+  }
+
+  .tape-body {
+    padding: 16px 18px 18px;
+  }
+
+  /* CART TABLE */
+  #cart {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 12px;
+  }
+  #cart tr.empty-cart td {
+    background: #faf5e6;
+    border: 1px solid #e8dec5;
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-size: 13.5px;
+    color: #5c5340;
+    font-weight: 600;
+    text-align: center;
+  }
+  #cart tr:not(.empty-cart) {
+    border-bottom: 1px solid #efe7d3;
+  }
+  #cart tr.sel {
+    background: #f1f5ea;
+  }
+  #cart td {
+    padding: 8px 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #241d0f;
+    vertical-align: middle;
+  }
+  .qty-ctrl {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .qty-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 1px solid #d7ccb2;
+    background: #fff;
+    color: #241d0f;
+    font-weight: 800;
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+  }
+  .rm-btn {
+    background: none;
+    border: none;
+    color: #d32f2f;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    padding: 2px 6px;
+  }
+
+  /* DISCOUNT ROW */
+  .disc-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .disc-row input,
+  .disc-row select,
+  #method,
+  #cash {
+    padding: 10px 14px;
+    border-radius: 14px;
+    border: 1.5px solid #e6dcc4;
+    background: #fff;
+    color: #241d0f;
+    font-size: 13.5px;
+    font-weight: 600;
+    outline: none;
+    box-sizing: border-box;
+  }
+  .disc-row input { flex: 1; }
+  .disc-row select { width: 74px; }
+  .disc-row input:focus,
+  #method:focus,
+  #cash:focus {
+    border-color: #789548;
+  }
+
+  .limit-note {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #4f6626;
+    margin-bottom: 12px;
+  }
+
+  /* TOTALS */
+  #totals p {
+    display: flex;
+    justify-content: space-between;
+    margin: 6px 0;
+    font-size: 13.5px;
+    color: #3a311e;
+    font-weight: 600;
+  }
+  #totals p.grand {
+    background: linear-gradient(135deg, #f8df87 0%, #f2c94c 100%);
+    color: #241d0f;
+    padding: 11px 14px;
+    border-radius: 14px;
+    font-size: 17px;
+    font-weight: 800;
+    margin: 12px 0 14px;
+    box-shadow: 0 4px 12px rgba(242, 201, 76, 0.25);
+  }
+
+  #method, #cash {
+    width: 100%;
+    margin-bottom: 10px;
+  }
+  #change {
+    margin: 2px 0 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #4b5e26;
+  }
+
+  /* ACTION BUTTONS */
+  #pay {
+    width: 100%;
+    padding: 13px;
+    border-radius: 16px;
+    border: none;
+    background: linear-gradient(135deg, #4b5e26 0%, #37461b 100%);
+    color: #fff;
+    font-size: 15.5px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-bottom: 9px;
+    box-shadow: 0 6px 16px rgba(55, 70, 27, 0.28);
+    transition: transform 0.15s, opacity 0.2s;
+  }
+  #pay:hover {
+    transform: translateY(-2px);
+    opacity: 0.96;
+  }
+  #clear {
+    width: 100%;
+    padding: 11px;
+    border-radius: 16px;
+    border: 1.5px solid #e6dcc4;
+    background: #fffdf7;
+    color: #d32f2f;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  #clear:hover {
+    background: #fdf2f2;
+  }
+</style>
+
+<div class="pos">
+  <!-- LEFT: SEARCH + CATEGORIES + PRODUCTS -->
+  <section>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input id="q" list="list" placeholder="Scan barcode or type name / SKU, then Enter" autofocus autocomplete="off">
+      <span class="search-arrow">▼</span>
+      <datalist id="list">
+        {% for p in products %}
+          <option value="{{p.sku}}">{{p.name}}</option>
+        {% endfor %}
+      </datalist>
+    </div>
+
+    <div id="tabs" class="tabs"></div>
+    <div id="grid" class="grid"></div>
+  </section>
+
+  <!-- RIGHT: CURRENT BILL -->
+  <aside class="tape">
+    <div class="tape-header">
+      <div class="tape-header-icon">🧾</div>
+      <h2>Current Bill</h2>
+    </div>
+
+    <div class="tape-body">
+      <table id="cart"></table>
+
+      <div class="disc-row">
+        <input id="disc" type="number" min="0" placeholder="Discount">
+        <select id="type">
+          <option value="percent">%</option>
+          <option value="flat">Rs</option>
+        </select>
+      </div>
+
+      <small class="limit-note">🏷️ Cashier discount limit: {{limit}}%</small>
+      <div id="totals"></div>
+
+      <select id="method">
+        <option>Cash</option>
+        <option>Card</option>
+        <option>Wallet/QR</option>
+      </select>
+      <input id="cash" type="number" min="0" step="0.01" placeholder="Cash received">
+      <p id="change"></p>
+
+      <button id="pay">✔ Checkout (F5)</button>
+      <button id="clear" class="ghost">✖ Clear (Esc)</button>
+    </div>
+  </aside>
+</div>
+
+<script>
+const P = {{ products|tojson }}, GST = {{ gst }}, IS_ADMIN = {{ 'true' if g.user and g.user.role == 'admin' else 'false' }}, CSRF = '{{ csrf }}', $ = i => document.getElementById(i);
+let cart = {}, sel = null, total = 0, busy = false;
+const rs = c => 'Rs ' + (c / 100).toFixed(2), find = id => P.find(p => p.id == id);
+const esc = s => s.replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
+
+function add(id, n = 1) {
+  const p = find(id), q = (cart[id] || 0) + n;
+  if (q > p.stock) return alert(p.name + ': only ' + p.stock + ' in stock');
+  if (q < 1) delete cart[id]; else cart[id] = q;
+  sel = id;
+  draw();
+}
+function remove(id) { delete cart[id]; draw(); }
+
+function draw() {
+  let sub = 0;
+  $('cart').innerHTML = Object.entries(cart).map(([id, q]) => {
+    const p = find(id), a = Math.round(p.price * 100) * q;
+    sub += a;
+    return `<tr class="${id == sel ? 'sel' : ''}" onclick="sel=${id};draw()">
+      <td>${esc(p.name)}</td>
+      <td><span class="qty-ctrl"><button class="qty-btn" onclick="event.stopPropagation();add(${id},-1)">−</button> ${q} <button class="qty-btn" onclick="event.stopPropagation();add(${id})">+</button></span></td>
+      <td style="text-align:right">${rs(a)}</td>
+      <td style="text-align:right"><button class="rm-btn" onclick="event.stopPropagation();remove(${id})">×</button></td>
+    </tr>`;
+  }).join('') || '<tr class="empty-cart"><td>Scan an item to begin.</td></tr>';
+
+  const v = +$('disc').value || 0;
+  const d = Math.round($('type').value == 'percent' ? sub * v / 100 : v * 100);
+  const tax = Math.round((sub - d) * GST);
+  total = sub - d + tax;
+
+  $('totals').innerHTML = `
+    <p>Subtotal <span>${rs(sub)}</span></p>
+    <p>Discount <span>${rs(d)}</span></p>
+    <p>GST <span>${rs(tax)}</span></p>
+    <p class="grand"><span>🧮 Total</span> <span>${rs(total)}</span></p>`;
+
+  const cash = $('method').value == 'Cash';
+  $('cash').hidden = !cash;
+  $('change').textContent = cash && $('cash').value ? 'Change due: ' + rs(Math.max(0, Math.round($('cash').value * 100) - total)) : '';
+}
+
+function clearAll() { cart = {}; $('disc').value = $('cash').value = ''; draw(); }
+
+async function pay() {
+  if (busy) return;
+  busy = true;
+  try {
+    const r = await fetch('/checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF': CSRF },
+      body: JSON.stringify({
+        items: Object.entries(cart),
+        discount: $('disc').value,
+        type: $('type').value,
+        method: $('method').value,
+        received: $('cash').value
+      })
+    });
+    const text = await r.text();
+    let j;
+    try {
+      j = JSON.parse(text);
+    } catch {
+      alert('Server Error: ' + text.slice(0, 300));
+      busy = false;
+      return;
+    }
+    if (j.url) {
+      window.location.href = j.url;
+      return;
+    }
+    alert(j.error || 'Checkout failed.');
+  } catch (e) {
+    alert('Error: ' + e.message);
+  }
+  busy = false;
+}
+
+const EMO = { All: '⊞', Groceries: '🧺', Beverages: '🥤' };
+let cat = 'All';
+
+function showGrid() {
+  const cats = ['All', ...new Set(P.map(p => p.cat))];
+  $('tabs').innerHTML = cats.map(c =>
+    `<button class="${c == cat ? 'on' : ''}" onclick="cat='${esc(c)}';showGrid()">${EMO[c] || '🛍️'} ${esc(c)}</button>`
+  ).join('');
+
+  $('grid').innerHTML = P.filter(p => cat == 'All' || p.cat == cat).map(p => {
+    const refillHtml = (IS_ADMIN && !p.stock)
+      ? `<form class="refill-form" method="post" action="/products/${p.id}/refill" onclick="event.stopPropagation();">
+           <input type="hidden" name="csrf" value="${CSRF}">
+           <input type="number" name="qty" min="1" value="10" required>
+           <button type="submit">+ Add</button>
+         </form>`
+      : '';
+    return `<div class="pcard ${p.stock ? '' : 'disabled'}" ${p.stock ? `onclick="add(${p.id})"` : ''}>
+      <span class="add-badge">+</span>
+      <span class="pic"><img src="/static/products/${encodeURIComponent(p.sku)}.jpg" onerror="this.parentElement.innerHTML='${EMO[p.cat] || '🛍️'}'"></span>      <span class="pname">${esc(p.name)}</span>
+      <span class="pprice">Rs ${p.price}</span>
+      <small class="pstock ${p.stock ? '' : 'out'}">📦 ${p.stock ? p.stock + ' in stock' : 'Out of stock'}</small>
+      ${refillHtml}
+    </div>`;
+  }).join('');
+}
+
+showGrid();
+$('q').onkeydown = e => {
+  if (e.key != 'Enter') return;
+  const t = $('q').value.trim().toLowerCase();
+  if (!t) return;
+  const p = P.find(p => p.sku.toLowerCase() == t) || P.find(p => p.name.toLowerCase().includes(t));
+  p ? add(p.id) : alert('Product not found');
+  $('q').value = '';
+};
+['disc', 'type', 'method', 'cash'].forEach(i => $(i).oninput = draw);
+$('pay').onclick = pay;
+$('clear').onclick = clearAll;
+document.onkeydown = e => {
+  if (e.key == 'F5') { e.preventDefault(); pay(); }
+  else if (e.key == 'Escape') clearAll();
+  else if (e.key == 'Delete' && sel && !['disc', 'cash'].includes(e.target.id)) remove(sel);
+};
+draw();
+</script>
+{% endblock %}

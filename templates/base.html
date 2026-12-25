@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{store}} POS</title>
+  <link rel="stylesheet" href="{{url_for('static',filename='style.css')}}">
+  <style>
+    :root {
+      --espresso: #2d2514;
+      --espresso-dark: #221c0f;
+      --olive: #6b8836;
+      --olive-dark: #4f6626;
+      --mustard: #f2c94c;
+      --ivory: #faf5e6;
+      --cream: #fffdf7;
+      --text-dark: #2c2416;
+      --text-muted: #7a7364;
+      --border-soft: #ebe3cf;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--ivory);
+      color: var(--text-dark);
+    }
+
+    body.shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* --- LEFT SIDEBAR (DARK ESPRESSO BROWN) --- */
+    .side {
+      width: 245px;
+      min-width: 245px;
+      background: linear-gradient(180deg, #352b17 0%, #241d0f 100%);
+      color: #f4efe0;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 14px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      box-shadow: 4px 0 20px rgba(0,0,0,0.12);
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 8px 20px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(242, 201, 76, 0.2);
+    }
+    .brand img {
+      max-width: 170px;
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .side a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      color: #e8e1cc;
+      text-decoration: none;
+      font-size: 14.5px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+    .side a:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+    }
+    .side a.on {
+      background: var(--mustard);
+      color: #241d0f;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(242, 201, 76, 0.25);
+    }
+    .side a.on::after {
+      content: "";
+      position: absolute;
+      right: 10px;
+      width: 3px;
+      height: 22px;
+      background: #241d0f;
+      border-radius: 3px;
+    }
+
+    /* --- CUSTOM SIDEBAR ICON IMAGES --- */
+    .nav-icon {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    /* --- BOTTOM USER PROFILE CARD --- */
+    .me-box {
+      margin-top: auto;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(242, 201, 76, 0.22);
+      border-radius: 16px;
+      padding: 12px;
+      text-align: center;
+    }
+    .me-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      margin-bottom: 0;
+    }
+    .me-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #e8e1cc;
+      color: #352b17;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .me-info b {
+      display: block;
+      font-size: 14px;
+      color: #fff;
+      line-height: 1.2;
+    }
+    .me-info small {
+      color: var(--mustard);
+      font-size: 11.5px;
+      text-transform: capitalize;
+    }
+
+    /* --- MAIN AREA --- */
+    main {
+      flex: 1;
+      padding: 24px 32px;
+      overflow-y: auto;
+      position: relative;
+      background: var(--ivory);
+    }
+
+    .msg {
+      background: #fff3cd;
+      border-left: 4px solid var(--mustard);
+      color: #3b2f0b;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body class="{{'shell' if g.user}}">
+  {% if g.user %}
+
+  <aside class="side">
+    <div class="brand">
+      <img src="{{ url_for('static', filename='logo1.png') }}" alt="{{store}}">
+    </div>
+
+    <div class="nav-links">
+      {% set links = [
+        ('/dashboard', 'dashboard icon.png', 'Dashboard', 'admin'),
+        ('/billing', 'billing 1.png', 'Billing', ''),
+        ('/products', 'product 1.png', 'Products', 'admin'),
+        ('/reports', 'report 1.png', 'Reports', 'admin'),
+        ('/settings', 'staaf 1.png', 'Settings', '')
+      ] %}
+      {% for u, i, n, r in links %}
+        {% if not r or g.user.role == r %}
+          <a href="{{u}}" class="{{'on' if request.path == u}}">
+            <img src="{{ url_for('static', filename=i) }}" alt="{{n}}" class="nav-icon">
+            <span>{{n}}</span>
+          </a>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <a href="/settings" class="me-box" style="text-decoration:none; display:block;">
+      <div class="me-info">
+        <div class="me-avatar">{{ g.user.username[0]|upper }}</div>
+        <div>
+          <b>{{ g.user.username }}</b>
+          <small>{{ 'Administrator' if g.user.role == 'admin' else g.user.role }}</small>
+        </div>
+      </div>
+    </a>
+  </aside>
+  {% endif %}
+
+  <main>
+    {% for m in get_flashed_messages() %}
+      <p class="msg">{{m}}</p>
+    {% endfor %}
+    {% block body %}{% endblock %}
+  </main>
+</body>
+</html>

@@ -1,0 +1,582 @@
+{% extends "base.html" %}
+{% block body %}
+<style>
+  main {
+    background:
+      radial-gradient(circle at 0% 0%, rgba(232, 185, 26, 0.18) 0%, transparent 28%),
+      radial-gradient(circle at 100% 0%, rgba(120, 149, 72, 0.18) 0%, transparent 26%),
+      radial-gradient(circle at 100% 100%, rgba(120, 149, 72, 0.24) 0%, transparent 32%),
+      linear-gradient(135deg, #fbf7ec 0%, #f4edda 100%) !important;
+    min-height: 100vh;
+    padding: 24px 28px 36px !important;
+  }
+
+  .prod-wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .ui-ico {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    vertical-align: middle;
+    flex-shrink: 0;
+  }
+  .ui-ico.lg { width: 26px; height: 26px; }
+  .ui-ico.cat { width: 30px; height: 30px; }
+
+  .prod-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+    position: relative;
+    padding-right: 170px;
+    min-height: 62px;
+  }
+  .header-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #68882c 0%, #4b651e 100%);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 21px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(75, 101, 30, 0.25);
+    overflow: hidden;
+  }
+  .prod-header h1 {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 800;
+    color: #24330e;
+    white-space: nowrap;
+  }
+  .header-line {
+    flex: 1;
+    height: 2px;
+    background: linear-gradient(90deg, rgba(104, 136, 44, 0.45) 0%, transparent 100%);
+    border-radius: 2px;
+  }
+  .header-bag {
+    position: absolute;
+    right: -6px;
+    bottom: -22px;
+    width: 155px;
+    height: auto;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+    filter: contrast(1.06) brightness(1.02);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .form-card {
+    background: #fffdf7;
+    border: 1.5px solid #e8dec5;
+    border-radius: 22px;
+    padding: 20px 22px;
+    box-shadow: 0 10px 28px rgba(45, 37, 20, 0.07);
+    margin-bottom: 22px;
+    position: relative;
+    z-index: 2;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 14px;
+    align-items: end;
+  }
+  .form-field { display: flex; flex-direction: column; gap: 6px; }
+  .form-field label { font-size: 13px; font-weight: 700; color: #2c2416; }
+  .form-field input,
+  .form-field select {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 20px;
+    border: 1.5px solid #e4dac1;
+    background: #ffffff;
+    color: #2c2416;
+    font-size: 13.5px;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .form-field input:focus,
+  .form-field select:focus {
+    border-color: #68882c;
+    box-shadow: 0 0 0 3px rgba(104, 136, 44, 0.14);
+  }
+
+  /* --- SAME-LINE CATEGORY + CUSTOM PICTURE + SAVE --- */
+  .form-bottom {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+  .cat-field {
+    min-width: 190px;
+    flex: 0 0 210px;
+  }
+  .file-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    min-width: 240px;
+    max-width: 340px;
+  }
+  .file-wrap > label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #2c2416;
+  }
+  .custom-file {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 14px 4px 4px;
+    border-radius: 24px;
+    border: 1.5px solid #e4dac1;
+    background: #ffffff;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    height: 44px;
+    box-sizing: border-box;
+  }
+  .custom-file:hover {
+    border-color: #68882c;
+    box-shadow: 0 0 0 3px rgba(104, 136, 44, 0.12);
+  }
+  .custom-file input[type="file"] {
+    display: none;
+  }
+  .file-btn {
+    padding: 7px 16px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #ecf2d4 0%, #dce6c2 100%);
+    color: #3f5814;
+    font-size: 12.5px;
+    font-weight: 800;
+    white-space: nowrap;
+    border: 1px solid #c9d6a5;
+  }
+  .file-name {
+    font-size: 13px;
+    color: #6b6352;
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .btn-save {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 26px;
+    border-radius: 24px;
+    border: none;
+    background: linear-gradient(135deg, #5d7e23 0%, #3f5814 100%);
+    color: #ffffff;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(63, 88, 20, 0.28);
+    height: 44px;
+    white-space: nowrap;
+  }
+
+  .table-card {
+    background: #fffdf7;
+    border: 1.5px solid #e8dec5;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 10px 28px rgba(45, 37, 20, 0.07);
+    margin-bottom: 24px;
+  }
+  .table-scroll { overflow-x: auto; }
+  .prod-table { width: 100%; border-collapse: collapse; text-align: left; }
+  .prod-table thead th {
+    background: linear-gradient(135deg, #567320 0%, #3f5616 100%);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 14px 16px;
+    white-space: nowrap;
+  }
+  .th-flex { display: inline-flex; align-items: center; gap: 7px; }
+  .prod-table tbody td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #f0e8d4;
+    font-size: 14px;
+    font-weight: 600;
+    color: #2c2416;
+    vertical-align: middle;
+  }
+  .prod-table tbody tr:last-child td { border-bottom: none; }
+  .prod-table tbody tr:hover { background: #faf6ea; }
+  .prod-table tbody tr.low td.stock-col { color: #d32f2f; font-weight: 800; }
+
+  .thumb-cell { display: flex; align-items: center; gap: 12px; }
+  .thumb-box {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: #f5f0e1;
+    border: 1px solid #e8dec5;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .thumb-box img { width: 100%; height: 100%; object-fit: contain; }
+
+  .cat-badge {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 20px;
+    background: #ecf2d4;
+    color: #3f5616;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+
+  .actions-cell { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .btn-edit, .btn-del, .btn-rename, .btn-add-cat {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 18px;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-edit, .btn-rename, .btn-add-cat {
+    background: linear-gradient(135deg, #68882c 0%, #4b651e 100%);
+    color: #ffffff;
+  }
+  .btn-refill { background: #f2c94c; color: #241d0f; }
+  .btn-del { background: #d94336; color: #ffffff; }
+  .refill-qty {
+    width: 58px;
+    padding: 6px 8px;
+    border-radius: 10px;
+    border: 1.5px solid #d7ceb2;
+    font-size: 12.5px;
+    font-weight: 700;
+    outline: none;
+  }
+  .inline { display: inline; margin: 0; }
+
+  .cat-card {
+    background: #fffdf7;
+    border: 1.5px solid #e8dec5;
+    border-radius: 24px;
+    padding: 22px 24px;
+    box-shadow: 0 10px 28px rgba(45, 37, 20, 0.07);
+    position: relative;
+  }
+  .cat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .cat-top-left { display: flex; align-items: center; gap: 14px; }
+  .cat-top-left h2 { margin: 0; font-size: 22px; font-weight: 800; color: #241d0f; }
+  .cat-top-left small { display: block; font-size: 13px; color: #6b6352; font-weight: 500; }
+  .btn-top-add {
+    padding: 10px 20px;
+    border-radius: 999px;
+    border: none;
+    background: #435c16;
+    color: #ffffff;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+  .cat-tile {
+    background: linear-gradient(180deg, #f6f1de 0%, #ede6ce 100%);
+    border: 1.5px solid #e4dcc0;
+    border-radius: 18px;
+    padding: 14px 16px;
+  }
+  .cat-tile.new-tile {
+    background: linear-gradient(180deg, #e7eed4 0%, #dce6c2 100%);
+    border-color: #c9d6a5;
+  }
+  .cat-tile-head { display: flex; align-items: center; gap: 14px; cursor: pointer; }
+  .cat-tile-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+    flex-shrink: 0;
+    color: #435c16;
+    overflow: hidden;
+  }
+  .cat-tile.new-tile .cat-tile-icon { background: #557221; color: #fff; font-size: 24px; font-weight: 700; }
+  .cat-tile-info { flex: 1; min-width: 0; }
+  .cat-tile-info b { display: block; font-size: 16px; font-weight: 800; color: #241d0f; }
+  .cat-tile-info small { display: block; font-size: 12.5px; color: #5b5446; }
+  .cat-arrow {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(104, 136, 44, 0.18);
+    color: #3f5616;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    font-weight: 700;
+    transition: transform 0.2s ease;
+  }
+  .cat-tile.open .cat-arrow { transform: rotate(90deg); }
+  .cat-edit-form {
+    display: none;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(67, 92, 22, 0.16);
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .cat-tile.open .cat-edit-form { display: flex; }
+  .cat-edit-form input[name="name"] {
+    flex: 1;
+    min-width: 120px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    border: 1.5px solid #d7ceb2;
+    background: #fff;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  @media (max-width: 768px) {
+    .prod-header { padding-right: 0; }
+    .header-bag { display: none; }
+  }
+</style>
+
+<div class="prod-wrap">
+  <div class="prod-header">
+    <div class="header-icon">
+      <img src="{{ url_for('static', filename='product 1.png') }}" alt="Products" class="ui-ico lg" onerror="this.remove(); this.parentElement.textContent='📦';">
+    </div>
+    <h1>Products</h1>
+    <div class="header-line"></div>
+    <img src="{{ url_for('static', filename='grocires.png') }}" alt="AAS Groceries Mart" class="header-bag">
+  </div>
+
+  <form method="post" enctype="multipart/form-data" class="form-card">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="id" value="{{ edit.id if edit }}">
+
+    <div class="form-grid">
+      {% for n, l, ph in [
+        ('name', 'Name', 'Enter product name...'),
+        ('sku', 'Barcode / SKU', 'Enter barcode...'),
+        ('cost', 'Cost price', 'Enter cost price...'),
+        ('price', 'Selling price', 'Enter selling price...'),
+        ('stock', 'Stock', 'Enter stock...'),
+        ('min_stock', 'Low stock below', 'Enter limit...')
+      ] %}
+      <div class="form-field">
+        <label>{{ l }}</label>
+        <input
+          name="{{ n }}"
+          value="{{ edit[n] if edit }}"
+          placeholder="{{ ph }}"
+          {% if n not in ['name', 'sku'] %}type="number" min="0" step="{{ '0.01' if n in ['cost', 'price'] else '1' }}"{% endif %}
+          required
+        >
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="form-bottom">
+      <div class="form-field cat-field">
+        <label>Category</label>
+        <select name="category" required>
+          {% for c in cats %}
+            <option value="{{ c.id }}" {{ 'selected' if edit and edit.category_id == c.id }}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="file-wrap">
+        <label>Picture</label>
+        <label class="custom-file">
+          <input type="file" name="image" accept="image/*" onchange="document.getElementById('fileName').textContent = this.files[0] ? this.files[0].name : 'No file chosen';">
+          <span class="file-btn">Choose Image</span>
+          <span class="file-name" id="fileName">No file chosen</span>
+        </label>
+      </div>
+
+      <button type="submit" class="btn-save">
+        <img src="{{ url_for('static', filename='product 2.png') }}" alt="Save" class="ui-ico" onerror="this.remove();">
+        <span>Save product</span>
+      </button>
+    </div>
+  </form>
+
+  <div class="table-card">
+    <div class="table-scroll">
+      <table class="prod-table">
+        <thead>
+          <tr>
+            <th><span class="th-flex"><img src="{{ url_for('static', filename='product 1.png') }}" alt="" class="ui-ico" onerror="this.remove();"> Name</span></th>
+            <th>SKU</th>
+            <th>Category</th>
+            <th>Cost</th>
+            <th>Price</th>
+            <th>Stock</th>
+            <th><span class="th-flex"><img src="{{ url_for('static', filename='staaf 1.png') }}" alt="" class="ui-ico" onerror="this.remove();"> Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in items %}
+          <tr class="{{ 'low' if p.stock < p.min_stock }}">
+            <td>
+              <div class="thumb-cell">
+                <div class="thumb-box">
+                  <img src="/static/products/{{ p.sku }}.jpg" alt="{{ p.name }}" onerror="this.src='{{ url_for('static', filename='product 2.png') }}';">
+                </div>
+                <span>{{ p.name }}</span>
+              </div>
+            </td>
+            <td>{{ p.sku }}</td>
+            <td><span class="cat-badge">{{ p.category.name }}</span></td>
+            <td>{{ "%.2f"|format(p.cost) }}</td>
+            <td>{{ "%.2f"|format(p.price) }}</td>
+            <td class="stock-col">{{ p.stock }}</td>
+            <td>
+              <div class="actions-cell">
+                <a href="?edit={{ p.id }}" class="btn-edit">
+                  <img src="{{ url_for('static', filename='edit.png') }}" alt="" class="ui-ico" onerror="this.remove();">
+                  <span>Edit</span>
+                </a>
+                <form method="post" action="/products/{{ p.id }}/refill" class="inline" style="display:flex; gap:4px; align-items:center;">
+                  <input type="hidden" name="csrf" value="{{ csrf }}">
+                  <input type="number" name="qty" min="1" placeholder="+Qty" class="refill-qty" required>
+                  <button type="submit" class="btn-edit btn-refill">+ Refill</button>
+                </form>
+                <form method="post" action="/products/{{ p.id }}/delete" class="inline">
+                  <input type="hidden" name="csrf" value="{{ csrf }}">
+                  <button type="submit" class="btn-del">
+                    <img src="{{ url_for('static', filename='delete.png') }}" alt="" class="ui-ico" onerror="this.remove();">
+                    <span>Delete</span>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="7" style="text-align:center; padding:24px; color:#6b8836;">No products found.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="cat-card">
+    <div class="cat-top">
+      <div class="cat-top-left">
+        <div class="header-icon" style="width:44px; height:44px;">
+          <img src="{{ url_for('static', filename='product 1.png') }}" alt="Categories" class="ui-ico lg" onerror="this.remove(); this.parentElement.textContent='⊞';">
+        </div>
+        <div>
+          <h2>Categories</h2>
+          <small>Manage product categories</small>
+        </div>
+      </div>
+      <button type="button" class="btn-top-add" onclick="openNewCat()">+ Add Category</button>
+    </div>
+
+    <div class="cat-grid">
+      {% for c in cats %}
+      {% set cnt = items|selectattr('category_id', 'equalto', c.id)|list|length %}
+      <div class="cat-tile" id="cat-{{ c.id }}">
+        <div class="cat-tile-head" onclick="toggleCat('cat-{{ c.id }}')">
+          <div class="cat-tile-icon">
+            {% if 'bev' in c.name|lower or 'drink' in c.name|lower %}
+              <img src="{{ url_for('static', filename='product.png') }}" alt="{{ c.name }}" class="ui-ico cat" onerror="this.src='{{ url_for('static', filename='product 2.png') }}';">
+            {% elif 'groc' in c.name|lower %}
+              <img src="{{ url_for('static', filename='grocires.png') }}" alt="{{ c.name }}" class="ui-ico cat" onerror="this.src='{{ url_for('static', filename='product 2.png') }}';">
+            {% else %}
+              <img src="{{ url_for('static', filename='product 1.png') }}" alt="{{ c.name }}" class="ui-ico cat" onerror="this.src='{{ url_for('static', filename='product 2.png') }}';">
+            {% endif %}
+          </div>
+          <div class="cat-tile-info">
+            <b>{{ c.name }}</b>
+            <small>{{ cnt }} Product{{ '' if cnt == 1 else 's' }}</small>
+          </div>
+          <span class="cat-arrow">›</span>
+        </div>
+
+        <form method="post" action="/categories" class="cat-edit-form">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <input type="hidden" name="id" value="{{ c.id }}">
+          <input name="name" value="{{ c.name }}" placeholder="Category name" required>
+          <button type="submit" class="btn-rename">Rename</button>
+          <button type="submit" name="action" value="delete" class="btn-del">Delete</button>
+        </form>
+      </div>
+      {% endfor %}
+
+      <div class="cat-tile new-tile" id="cat-new">
+        <div class="cat-tile-head" onclick="toggleCat('cat-new')">
+          <div class="cat-tile-icon">+</div>
+          <div class="cat-tile-info">
+            <b>New Category</b>
+            <small>Add a new category</small>
+          </div>
+          <span class="cat-arrow">›</span>
+        </div>
+
+        <form method="post" action="/categories" class="cat-edit-form">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <input type="hidden" name="id" value="">
+          <input name="name" id="newCatInput" placeholder="Enter category name..." required>
+          <button type="submit" class="btn-add-cat">Add category</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function toggleCat(id) {
+    const el = document.getElementById(id);
+    const isOpen = el.classList.contains('open');
+    document.querySelectorAll('.cat-tile').forEach(t => t.classList.remove('open'));
+    if (!isOpen) el.classList.add('open');
+  }
+
+  function openNewCat() {
+    document.querySelectorAll('.cat-tile').forEach(t => t.classList.remove('open'));
+    const el = document.getElementById('cat-new');
+    el.classList.add('open');
+    const inp = document.getElementById('newCatInput');
+    if (inp) inp.focus();
+  }
+</script>
+{% endblock %}

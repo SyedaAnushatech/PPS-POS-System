@@ -1,0 +1,373 @@
+{% extends "base.html" %}
+{% block body %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+  main {
+    background: #fbf7ec !important;
+    min-height: 100vh;
+    padding: 24px 28px 36px !important;
+  }
+
+  .rep-wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+  }
+
+  /* --- SIMPLE HEADER --- */
+  .rep-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .rep-title-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .rep-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #4b5e26;
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 19px;
+  }
+  .rep-header h1 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 800;
+    color: #241d0f;
+  }
+
+  .btn-download {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 22px;
+    border: 1.5px solid #d9ab12;
+    background: #f2c94c;
+    color: #241d0f;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.2s;
+  }
+  .btn-download:hover {
+    background: #e5b935;
+    transform: translateY(-1px);
+  }
+
+  /* --- PERIOD TABS --- */
+  .period-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .period-tabs a {
+    padding: 8px 18px;
+    border-radius: 20px;
+    background: #fffdf7;
+    border: 1.5px solid #e6dcc4;
+    color: #2c2416;
+    font-size: 13.5px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .period-tabs a.active {
+    background: #4b5e26;
+    color: #fff;
+    border-color: #4b5e26;
+  }
+
+  /* --- 3 SIMPLE STAT CARDS --- */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+  @media (max-width: 780px) {
+    .stats-grid { grid-template-columns: 1fr; }
+  }
+  .stat-card {
+    border-radius: 18px;
+    padding: 18px 20px;
+    border: 1.5px solid #e8dec5;
+    background: #fffdf7;
+  }
+  .stat-card.olive {
+    background: #4b5e26;
+    border-color: #4b5e26;
+    color: #fff;
+  }
+  .stat-label {
+    font-size: 13px;
+    opacity: 0.85;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .stat-value {
+    font-size: 26px;
+    font-weight: 800;
+  }
+
+  /* --- SIMPLE WHITE/CREAM CARDS --- */
+  .card-box {
+    background: #fffdf7;
+    border: 1.5px solid #e8dec5;
+    border-radius: 18px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+  }
+  .card-box h2 {
+    margin: 0 0 14px;
+    font-size: 18px;
+    font-weight: 800;
+    color: #241d0f;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .val-pill {
+    background: #eef4d6;
+    color: #3f5616;
+    padding: 4px 12px;
+    border-radius: 14px;
+    font-size: 13.5px;
+    font-weight: 800;
+  }
+
+  .chart-wrap {
+    position: relative;
+    height: 240px;
+    width: 100%;
+  }
+
+  /* --- TABLES --- */
+  .simple-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+  .simple-table th {
+    background: #efe4c6;
+    color: #2e2616;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 10px 14px;
+  }
+  .simple-table th:first-child { border-radius: 10px 0 0 10px; }
+  .simple-table th:last-child { border-radius: 0 10px 10px 0; }
+  .simple-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #f0e8d4;
+    font-size: 14px;
+    font-weight: 600;
+    color: #2c2416;
+  }
+  .simple-table tr:last-child td { border-bottom: none; }
+  .order-link {
+    color: #4b5e26;
+    font-weight: 800;
+    text-decoration: none;
+  }
+  .empty-note {
+    text-align: center;
+    color: #6b8836;
+    padding: 16px;
+    font-size: 14px;
+  }
+
+  /* --- PRINT / DOWNLOAD PDF STYLING --- */
+  @media print {
+    .side, .period-tabs, .btn-download, .msg {
+      display: none !important;
+    }
+    main {
+      background: #fff !important;
+      padding: 0 !important;
+    }
+    .card-box, .stat-card {
+      border: 1px solid #ccc !important;
+      break-inside: avoid;
+    }
+  }
+</style>
+
+<div class="rep-wrap">
+  <!-- HEADER -->
+  <div class="rep-header">
+    <div class="rep-title-box">
+      <div class="rep-icon">📈</div>
+      <h1>{{ period|capitalize }} report</h1>
+    </div>
+
+    <button type="button" class="btn-download" onclick="window.print()">
+      ⬇️ Download Report
+    </button>
+  </div>
+
+  <!-- PERIOD TABS -->
+  <div class="period-tabs">
+    {% for p in ['daily', 'weekly', 'monthly'] %}
+      <a href="?period={{ p }}" class="{{ 'active' if period == p }}">{{ p|capitalize }}</a>
+    {% endfor %}
+  </div>
+
+  <!-- 3 STAT CARDS -->
+  <div class="stats-grid">
+    <div class="stat-card olive">
+      <div class="stat-label">Transactions</div>
+      <div class="stat-value">{{ orders|length }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Gross revenue</div>
+      <div class="stat-value">Rs {{ "%.2f"|format(revenue) }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Net profit</div>
+      <div class="stat-value">Rs {{ "%.2f"|format(profit) }}</div>
+    </div>
+  </div>
+
+  <!-- GRAPH: TOP-SELLING PRODUCTS -->
+  <div class="card-box">
+    <h2>Top-selling products (Graph)</h2>
+    {% if top %}
+      <div class="chart-wrap">
+        <canvas id="topProductsChart"></canvas>
+      </div>
+    {% else %}
+      <div class="empty-note">No sales in this period to display graph.</div>
+    {% endif %}
+  </div>
+
+  <!-- TOP-SELLING TABLE -->
+  <div class="card-box">
+    <h2>Top-selling products</h2>
+    <table class="simple-table">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th style="text-align:right;">Sold</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for n, q in top %}
+        <tr>
+          <td>{{ n }}</td>
+          <td style="text-align:right;">{{ q }} sold</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="2" class="empty-note">No sales in this period.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- SALES TABLE -->
+  <div class="card-box">
+    <h2>Sales</h2>
+    <table class="simple-table">
+      <thead>
+        <tr>
+          <th>Order</th>
+          <th>Date &amp; Time</th>
+          <th>Cashier</th>
+          <th style="text-align:right;">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+        <tr>
+          <td><a href="/receipt/{{ o.id }}" class="order-link">Order #{{ o.id }}</a></td>
+          <td>{{ o.created.strftime('%d-%m %H:%M') }}</td>
+          <td>{{ o.cashier.username }}</td>
+          <td style="text-align:right;">Rs {{ "%.2f"|format(o.total) }}</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="4" class="empty-note">No orders in this period.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- INVENTORY VALUATION -->
+  <div class="card-box">
+    <h2>
+      <span>Inventory valuation (at cost)</span>
+      <span class="val-pill">Rs {{ "%.2f"|format(value) }}</span>
+    </h2>
+    <table class="simple-table">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Stock × Cost</th>
+          <th style="text-align:right;">Value</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in stock %}
+        <tr>
+          <td>{{ p.name }}</td>
+          <td>{{ p.stock }} × {{ "%.2f"|format(p.cost) }}</td>
+          <td style="text-align:right;">Rs {{ "%.2f"|format(p.stock * p.cost) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if top %}
+<script>
+  const ctx = document.getElementById('topProductsChart').getContext('2d');
+  const labels = {{ top|map(attribute=0)|list|tojson }};
+  const values = {{ top|map(attribute=1)|list|tojson }};
+
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Units Sold',
+        data: values,
+        backgroundColor: '#68882c',
+        hoverBackgroundColor: '#4b5e26',
+        borderRadius: 8,
+        maxBarThickness: 48
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: { stepSize: 1, color: '#3a311e' },
+          grid: { color: '#efe7d3' }
+        },
+        x: {
+          ticks: { color: '#241d0f', font: { weight: '600' } },
+          grid: { display: false }
+        }
+      }
+    }
+  });
+</script>
+{% endif %}
+{% endblock %}
