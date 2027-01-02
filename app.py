@@ -28,8 +28,8 @@ MAX_DISCOUNT = 20
 
 app = Flask(__name__)
 app.config.update(
-    SECRET_KEY="aas-groceries-mart-secret-key-2026",
-    SQLALCHEMY_DATABASE_URI=os.getenv("DATABASE_URL", "sqlite:///pos.db"),
+SECRET_KEY=os.getenv("SECRET_KEY", "aas-groceries-mart-secret-key-2026"),
+SQLALCHEMY_DATABASE_URI=os.getenv("DATABASE_URL", "sqlite:///pos.db"),
 )
 db.init_app(app)
 IMG_DIR = os.path.join(app.static_folder, "products")
@@ -141,7 +141,8 @@ def login():
 
 @app.route("/login/google")
 def google_login():
-    return google.authorize_redirect("http://localhost:5000/login/google/callback")
+    redirect_uri = url_for("google_callback", _external=True)
+    return google.authorize_redirect(redirect_uri)
 
 @app.route("/login/google/callback")
 def google_callback():
